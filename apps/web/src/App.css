@@ -1,0 +1,12 @@
+.shell {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+.lead {
+  font-size: 1.125rem;
+}
+.status {
+  opacity: 0.7;
+  font-size: 0.875rem;
+}
