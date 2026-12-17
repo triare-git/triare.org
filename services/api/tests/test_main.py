@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
-from triare_api.agents import AgentKind, AuthMode
+from triare_api import __version__
+from triare_api.agents import AGENT_OPTIONS
 from triare_api.main import app
 
 client = TestClient(app)
@@ -9,17 +10,18 @@ client = TestClient(app)
 def test_health() -> None:
     res = client.get("/health")
     assert res.status_code == 200
-    assert res.json()["status"] == "ok"
+    assert res.json() == {"status": "ok", "version": __version__, "env": "development"}
 
 
-def test_agents_offer_codex_and_claude_code() -> None:
+def test_agents_match_the_catalogue_exactly() -> None:
     res = client.get("/agents")
     assert res.status_code == 200
-    kinds = {(a["kind"], a["auth"]) for a in res.json()}
-    assert (AgentKind.CODEX, AuthMode.API_KEY) in kinds
-    assert (AgentKind.CLAUDE_CODE, AuthMode.OWN_SIGN_IN) in kinds
+    assert res.json() == [o.model_dump(mode="json") for o in AGENT_OPTIONS]
 
 
-def test_claude_plan_runs_in_terminal_not_acp() -> None:
-    plan = [a for a in client.get("/agents").json() if a["auth"] == AuthMode.OWN_SIGN_IN]
-    assert all(a["driven_via"] == "terminal" for a in plan)
+def test_unknown_route_is_404() -> None:
+    assert client.get("/nope").status_code == 404
+
+
+def test_health_is_read_only() -> None:
+    assert client.post("/health").status_code == 405
