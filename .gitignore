@@ -10,3 +10,5 @@ __pycache__/
 !.env.example
 *.tsbuildinfo
 .DS_Store
+.coverage
+coverage/

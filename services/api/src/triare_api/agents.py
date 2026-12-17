@@ -10,7 +10,7 @@ MVP agents (spec v0.2, decision 1):
 
 from enum import StrEnum
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class AgentKind(StrEnum):
@@ -24,6 +24,8 @@ class AuthMode(StrEnum):
 
 
 class AgentOption(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
     kind: AgentKind
     auth: AuthMode
     label: str

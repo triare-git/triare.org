@@ -4,11 +4,18 @@ Triare is a monorepo. Read `docs/product.md` before larger changes.
 
 ## Checks to run before you push
 
-- `services/api`: `uv run ruff check . && uv run ruff format --check . && uv run pytest`
-- `apps/web`: `npm run lint && npm test && npm run build`
+- `services/api`: `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest`
+- `apps/web`: `npm run lint && npm run typecheck && npm test && npm run build`
 - `supabase`: `npm test`
 
-CI runs the same checks plus a gitleaks secret scan on every pull request.
+CI runs the same checks plus `npm audit` and a gitleaks secret scan on every pull request.
+
+## Test bar
+
+- API and web: 100% line and branch coverage, or the run fails. Python runs `mypy --strict`; TypeScript runs `strict` with `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`. Lint warnings are errors.
+- Every warning in pytest is an error.
+- `supabase/tests/schema.test.mjs` reads the catalog, so any new table must have row-level security, no `anon` grants, read-only `authenticated` grants with a matching policy; any `security definer` function must pin `search_path`.
+- New tables also get owner, other-user and anonymous cases in `supabase/tests/rls.test.mjs`.
 
 ## Rules
 
