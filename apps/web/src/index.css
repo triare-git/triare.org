@@ -1,8 +1,188 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/* Dark mode follows the device setting. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+/*
+ * Triare tokens. Grays lean toward pine instead of neutral gray, the page
+ * stays near white (cream is not a page color here), and brass marks focus
+ * and signals only, because brass text is hard to read on light grounds.
+ */
 :root {
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  line-height: 1.5;
-  color-scheme: light dark;
+  --radius: 0.5rem;
+  --background: #f7f8f5;
+  --foreground: #18201a;
+  --card: #ffffff;
+  --card-foreground: #18201a;
+  --popover: #ffffff;
+  --popover-foreground: #18201a;
+  --primary: #2e3a2a;
+  --primary-foreground: #f4f1e8;
+  --secondary: #e6e9e1;
+  --secondary-foreground: #18201a;
+  --muted: #edefea;
+  --muted-foreground: #586153;
+  --accent: #e6e9e1;
+  --accent-foreground: #18201a;
+  --destructive: #b23a24;
+  --success: #2f7d5b;
+  --warning: #8a6215;
+  --brass: #c9963a;
+  --border: #dce0d7;
+  --input: #cdd2c7;
+  --ring: #b5822a;
+  --gate: #2e3a2a;
+  --gate-foreground: #eef0e8;
+  --gate-muted: #b7bea9;
+  --bone: #f4f1e8;
+  --bone-foreground: #1e261b;
 }
-body {
-  margin: 0;
+
+@media (prefers-color-scheme: dark) {
+  /* Colors are muted in the dark, and text is never pure white. */
+  :root {
+    --background: #121611;
+    --foreground: #e3e7de;
+    --card: #191e17;
+    --card-foreground: #e3e7de;
+    --popover: #191e17;
+    --popover-foreground: #e3e7de;
+    --primary: #dce3d3;
+    --primary-foreground: #1a2118;
+    --secondary: #252c23;
+    --secondary-foreground: #e3e7de;
+    --muted: #20261e;
+    --muted-foreground: #9aa391;
+    --accent: #252c23;
+    --accent-foreground: #e3e7de;
+    --destructive: #e07a62;
+    --success: #6fbf95;
+    --warning: #d2a75a;
+    --brass: #c9a25e;
+    --border: #2c3429;
+    --input: #3a4336;
+    --ring: #d2a75a;
+    --gate: #1d261b;
+    --gate-foreground: #e3e7de;
+    --gate-muted: #9aa391;
+    --bone: #e9e4d6;
+  }
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-brass: var(--brass);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-gate: var(--gate);
+  --color-gate-foreground: var(--gate-foreground);
+  --color-gate-muted: var(--gate-muted);
+  --color-bone: var(--bone);
+  --color-bone-foreground: var(--bone-foreground);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Motion: short, ease-out, and only in answer to something the person did. */
+  --animate-enter: enter 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-shake: shake 320ms ease-out 1;
+  --animate-draw: draw 240ms ease-out both;
+  --animate-roll: roll 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-leave: leave 180ms ease-in both;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+  @keyframes leave {
+    to {
+      opacity: 0;
+      transform: translateY(-12px) scale(0.97);
+    }
+  }
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(-5px);
+    }
+    50% {
+      transform: translateX(4px);
+    }
+    75% {
+      transform: translateX(-2px);
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 24;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes roll {
+    from {
+      opacity: 0;
+      transform: translateY(60%);
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    overflow-x: clip;
+  }
+  body {
+    @apply min-h-svh bg-background font-sans text-foreground antialiased;
+    overflow-x: clip;
+  }
+  code,
+  kbd,
+  pre,
+  .font-mono {
+    /* Slashed zero, so 0 and O never get mixed up. */
+    font-feature-settings: "zero" 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }
